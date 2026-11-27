@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+#include <windows.h>
+#include "version.h"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION TOMLLINT_VER_MAJOR,TOMLLINT_VER_MINOR,TOMLLINT_VER_PATCH,0
+ PRODUCTVERSION TOMLLINT_VER_MAJOR,TOMLLINT_VER_MINOR,TOMLLINT_VER_PATCH,0
+ FILEFLAGSMASK 0x3fL
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_DLL
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "dsy0007"
+            VALUE "FileDescription", "TOML Lint - offline TOML syntax checker and formatter for Notepad++"
+            VALUE "FileVersion", TOMLLINT_VERSION_FULL
+            VALUE "InternalName", "TomlLint"
+            VALUE "LegalCopyright", "Copyright (C) 2026 dsy0007. GPL-2.0-or-later"
+            VALUE "OriginalFilename", "TomlLint.dll"
+            VALUE "ProductName", "TOML Lint"
+            VALUE "ProductVersion", TOMLLINT_VERSION_FULL
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

@@ -1,0 +1,7 @@
+key = 
+name = "닫히지 않은 문자열
+[table
+a = [1, 2,, 3]
+date = 2024-13-01
+x = { a = 1 b = 2 }
+1key.=value

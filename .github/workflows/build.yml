@@ -1,0 +1,93 @@
+# Build + unit tests on every push / PR.
+# Pushing a tag "vX.Y.Z" also creates a GitHub Release with x64 / x86 / arm64 zips,
+# SHA-256 hashes and ready-to-paste nppPluginList entries.
+name: build
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [ x64, Win32, ARM64 ]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build (+ unit tests on x64 / Win32)
+        shell: cmd
+        env:
+          NOPAUSE: '1'
+        run: build.bat ${{ matrix.arch }} test
+
+      - name: Package
+        shell: powershell
+        run: .\package.ps1 -Arch ${{ matrix.arch }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TomlLint-${{ matrix.arch }}
+          path: |
+            dist/*.zip
+            dist/pl.*.entry.json
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Check tag matches src/version.h
+        run: |
+          ver=$(sed -n 's/.*TOMLLINT_VERSION_STR *"\([0-9.]*\)".*/\1/p' src/version.h)
+          tag="${GITHUB_REF_NAME#v}"
+          echo "version.h=$ver tag=$tag"
+          test "$ver" = "$tag"
+
+      - name: Release notes
+        run: |
+          cd dist
+          sha256sum TomlLint-*.zip > SHA256SUMS.txt
+          {
+            echo "## Install"
+            echo "Extract \`TomlLint.dll\` to \`<Notepad++>\\plugins\\TomlLint\\TomlLint.dll\` (x64 / x86 / arm64 must match Notepad++). Requires Notepad++ 8.7 or later."
+            echo
+            echo "Changes: see [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/CHANGELOG.md)"
+            echo
+            echo "## SHA-256"
+            echo '```'
+            cat SHA256SUMS.txt
+            echo '```'
+            echo
+            echo "<details><summary>nppPluginList entries</summary>"
+            echo
+            for f in pl.*.entry.json; do
+              echo "**src/${f%.entry.json}.json**"
+              echo '```json'
+              cat "$f"
+              echo '```'
+            done
+            echo "</details>"
+          } > ../release-notes.md
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          body_path: release-notes.md
+          files: |
+            dist/TomlLint-*.zip
+            dist/SHA256SUMS.txt

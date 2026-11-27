@@ -1,0 +1,37 @@
+# 포맷 테스트용 (일부러 지저분하게 작성) - Ctrl+Alt+Shift+F 로 정렬, Ctrl+Z 로 복구
+
+
+# 사용자 설정
+title="TOML 예제"   # 제목
+is_active = true
+version=  "1.0"
+[server]
+host="127.0.0.1"
+ports = [ 80,   443, 8080 ]  # 포트들
+max_connections = 1000 # 최대
+"quoted key" = 1
+a . b = 2
+
+
+
+[[plugins]]
+name="NppFormatter"
+enabled = true
+opts = {x=1,y=[1,2],  z = { w = "a" }}
+dt = 1979-05-27 07:32:00Z
+# plugin 2 comment
+[[plugins]]
+name = "NppLspClient"
+desc = """
+multi  
+  line   """
+long_array = [
+    1,   2,
+    3,  # trailing
+]
+after = 'x'
+"한글키" = "값"
+k = "v"
+[ server.sub ]
+deep = 1
+nan_v = nan

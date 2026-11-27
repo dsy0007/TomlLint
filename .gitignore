@@ -1,0 +1,5 @@
+build/
+.vs/
+out/
+dist/
+prebuilt/
